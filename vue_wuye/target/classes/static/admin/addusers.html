@@ -1,0 +1,194 @@
+<!DOCTYPE HTML>
+<html lang="zh">
+
+<head>
+    <title>添加社区用户信息</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="./hui/css/H-ui.min.css" />
+    <link rel="stylesheet" type="text/css" href="./hui/css/H-ui.admin.css" />
+    <link rel="stylesheet" type="text/css" href="./hui/Hui-iconfont/1.0.8/iconfont.css" />
+    <link rel="stylesheet" type="text/css" href="./hui/layui/css/layui.css" />
+</head>
+
+<body>
+
+    <div id="app">
+        <article class="page-container">
+            <div class="form form-horizontal" id="form-admin-add">
+                <div class="row cl">
+                    <label class="form-label col-xs-4 col-sm-3">用户类型：</label>
+                    <div class="formControls col-xs-8 col-sm-9 skin-minimal">
+                        <div class="radio-box">
+                            <input type="radio" id="usertype-1" v-model="usertype" value="业主" checked>
+                            <label for="usertype-1">业主</label>
+                        </div>
+                        <div class="radio-box">
+                            <input type="radio" id="usertype-2" v-model="usertype" value="租客">
+                            <label for="usertype-2">租客</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row cl">
+                    <label class="form-label col-xs-4 col-sm-3">用户名：</label>
+                    <div class="formControls col-xs-8 col-sm-9">
+                        <input type="text" class="input-text" id="username" v-model="username" placeholder="请输入用户名">
+                    </div>
+                </div>
+                <div class="row cl">
+                    <label class="form-label col-xs-4 col-sm-3">密码：</label>
+                    <div class="formControls col-xs-8 col-sm-9">
+                        <input type="password" class="input-text" id="password" v-model="password" placeholder="请输入密码">
+                    </div>
+                </div>
+                <div class="row cl">
+                    <label class="form-label col-xs-4 col-sm-3">姓名：</label>
+                    <div class="formControls col-xs-8 col-sm-9">
+                        <input type="text" class="input-text" id="realname" v-model="realname" placeholder="请输入姓名">
+                    </div>
+                </div>
+                <div class="row cl">
+                    <label class="form-label col-xs-4 col-sm-3">性别：</label>
+                    <div class="formControls col-xs-8 col-sm-9 skin-minimal">
+                        <div class="radio-box">
+                            <input type="radio" id="sex-1" v-model="sex" value="男" checked>
+                            <label for="sex-1">男</label>
+                        </div>
+                        <div class="radio-box">
+                            <input type="radio" id="sex-2" v-model="sex" value="女">
+                            <label for="sex-2">女</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row cl">
+                    <label class="form-label col-xs-4 col-sm-3">出生日期：</label>
+                    <div class="formControls col-xs-8 col-sm-9">
+                        <input type="text" class="input-text" id="birthday" v-model="birthday" placeholder="请输入出生日期" @click="getDate4()" readonly="readonly" autocomplete="off">
+                    </div>
+                </div>
+                <div class="row cl">
+                    <label class="form-label col-xs-4 col-sm-3">社区：</label>
+                    <div class="formControls col-xs-8 col-sm-9"> <span class="select-box">
+                            <select class="select" title="社区" id="buildsid" v-model="buildsid">
+                                <option :value="0">---请选择社区---</option>
+                                <option :value="item.buildsid" v-for="item in builds">{{ item.buildsname }}</option>
+                            </select>
+                        </span> </div>
+                </div>
+                <div class="row cl">
+                    <label class="form-label col-xs-4 col-sm-3">地址：</label>
+                    <div class="formControls col-xs-8 col-sm-9">
+                        <input type="text" class="input-text" id="address" v-model="address" placeholder="请输入地址">
+                    </div>
+                </div>
+                <div class="row cl">
+                    <label class="form-label col-xs-4 col-sm-3">联系方式：</label>
+                    <div class="formControls col-xs-8 col-sm-9">
+                        <input type="text" class="input-text" id="contact" v-model="contact" placeholder="请输入联系方式">
+                    </div>
+                </div>
+                <div class="row cl">
+                    <div class="col-xs-8 col-sm-9 col-xs-offset-4 col-sm-offset-3">
+                        <button class="btn btn-secondary radius" @click.prevent="save()"><i
+                                class="Hui-iconfont">&#xe632;</i>提交保存</button>
+                        <button class="btn btn-default radius" @click.prevent="reset()">
+                            <i class="Hui-iconfont">&#xe68f;</i>取消重置
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <script type="text/javascript" src="./hui/jquery/1.9.1/jquery.min.js"></script>
+    <script type="text/javascript" src="./hui/js/H-ui.min.js"></script>
+    <script type="text/javascript" src="./hui/js/H-ui.admin.js"></script>
+    <script type="text/javascript" src="./hui/layui/layui.js"></script>
+    <script type="text/javascript" src="./hui/js/axios.min.js"></script>
+    <script type="text/javascript" src="./hui/js/vue.js"></script>
+    <script type="text/javascript">
+        const vue = new Vue({
+            el: '#app',
+            data: {
+                usertype: '业主',
+                username: '',
+                password: '',
+                realname: '',
+                sex: '男',
+                birthday: '',
+                buildsid: '0',
+                address: '',
+                contact: '',
+                builds: {},
+            },
+            methods: {
+                save: function() {
+                    let _this = this;
+                    if (!_this.username) { alert('请输入用户名'); return; }
+                    if (!_this.password) { alert('请输入密码'); return; }
+                    if (!_this.realname) { alert('请输入姓名'); return; }
+                    if (_this.buildsid == '0') { alert('请选择社区'); return; }
+                    var data = {
+                        usertype: _this.usertype,
+                        username: _this.username,
+                        password: _this.password,
+                        realname: _this.realname,
+                        sex: _this.sex,
+                        birthday: _this.birthday,
+                        buildsid: _this.buildsid,
+                        address: _this.address,
+                        contact: _this.contact,
+                    };
+                    axios.post('http://127.0.0.1:8080/vue_wuye/users/insertUsers.action', data).then(result => {
+                        if (result.data.code > 0) {
+                            if (window.confirm('保存成功,是否继续添加？')) {
+                                _this.reset();
+                            } else {
+                                var index = parent.layer.getFrameIndex(window.name);
+                                parent.location.reload();
+                                parent.layer.close(index);
+                            }
+                        } else {
+                            alert('保存失败,请稍后再试');
+                        }
+                    });
+                },
+                reset: function() {
+                    this.pageLoad();
+                },
+                pageLoad: function() {
+                    this.usertype = '业主';
+                    this.username = '';
+                    this.password = '';
+                    this.realname = '';
+                    this.sex = '男';
+                    this.birthday = '';
+                    this.buildsid = '0';
+                    this.address = '';
+                    this.contact = '';
+                },
+                getDate4: function() {
+                    var _this = this;
+                    var laydate = layui.laydate;
+                    laydate.render({
+                        elem: '#birthday',
+                        show: true,
+                        done: function(value) {
+                            _this.birthday = value;
+                        }
+                    })
+                },
+            },
+            created() {
+                let _this = this;
+                axios.get('http://127.0.0.1:8080/vue_wuye/builds/getAllBuilds.action').then(result => {
+                    _this.builds = result.data;
+                });
+                _this.pageLoad();
+            },
+        })
+    </script>
+
+</body>
+
+</html>

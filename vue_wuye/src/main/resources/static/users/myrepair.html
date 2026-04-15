@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>报修记录 - 智慧社区</title>
+    <link rel="stylesheet" href="../admin/hui/layui/css/layui.css">
+    <link rel="stylesheet" href="../modern-theme.css">
+    <style>
+      html,body{margin:0;padding:0;background:#f5f7fa;}
+      .mt-navbar{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:100;}
+      .mt-navbar-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;height:60px;padding:0 20px;}
+      .mt-brand{font-size:18px;font-weight:700;color:#1677ff;text-decoration:none;margin-right:32px;white-space:nowrap;}
+      .mt-nav{display:flex;align-items:center;flex:1;gap:4px;}
+      .mt-nav a{display:inline-block;padding:6px 14px;font-size:14px;color:#4b5563;text-decoration:none;border-radius:6px;transition:background .18s,color .18s;white-space:nowrap;}
+      .mt-nav a:hover{background:#f0f5ff;color:#1677ff;}
+      .mt-dropdown{position:relative;}
+      .mt-dropdown-menu{display:none;position:absolute;top:100%;right:0;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:140px;padding:10px 0 6px;z-index:200;}
+      .mt-dropdown:hover .mt-dropdown-menu{display:block;}
+      .mt-dropdown-menu a{display:block;padding:9px 18px;font-size:13px;color:#4b5563;text-decoration:none;transition:background .15s;}
+      .mt-dropdown-menu a:hover{background:#f0f5ff;color:#1677ff;}
+      .mt-nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+      .mt-main{max-width:1200px;margin:32px auto;padding:0 20px;}
+      .breadcrumb-bar{font-size:13px;color:#9ca3af;margin-bottom:16px;}
+      .breadcrumb-bar a{color:#4b5563;text-decoration:none;}
+      .data-table{width:100%;border-collapse:collapse;font-size:13px;}
+      .data-table th{background:#f5f7fa;color:#4b5563;font-weight:600;padding:10px 12px;text-align:center;border-bottom:2px solid #e5e7eb;}
+      .data-table td{padding:10px 12px;text-align:center;border-bottom:1px solid #f0f0f0;color:#374151;}
+      .data-table tr:last-child td{border-bottom:none;}
+      .data-table tbody tr:hover td{background:#f7f9ff;}
+    </style>
+</head>
+<body>
+<div id="app">
+  <nav class="mt-navbar">
+    <div class="mt-navbar-inner">
+      <a href="index.html" class="mt-brand">🏘️ 智慧社区</a>
+      <div class="mt-nav">
+        <a href="index.html">社区首页</a>
+        <a v-for="item in bannerList" :key="item.bannerid" :href="'article.html?id='+item.bannerid">{{ item.bannername }}</a>
+      </div>
+      <div class="mt-nav-right">
+        <div class="mt-dropdown" v-if="!islogin">
+          <a href="#" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:6px;font-size:14px;color:#4b5563;text-decoration:none;border:1px solid #e5e7eb;background:#fff;">👤 个人中心 ▾</a>
+          <div class="mt-dropdown-menu">
+            <a href="userinfo.html">个人信息</a>
+            <a href="mycharge.html">社区费用</a>
+            <a href="myparks.html">个人停车位</a>
+            <a href="addrepair.html">社区报修</a>
+            <a href="myrepair.html" style="color:#1677ff;font-weight:600;">报修记录</a>
+            <a href="addcomplains.html">意见反馈</a>
+            <a href="mycomplains.html">反馈记录</a>
+            <a href="editpwd.html">修改密码</a>
+            <a href="exit.html" style="color:#ff4d4f;">退出登录</a>
+          </div>
+        </div>
+        <a v-if="islogin" href="login.html" style="display:inline-block;padding:6px 18px;background:#1677ff;color:#fff;border-radius:6px;font-size:14px;text-decoration:none;">登录</a>
+        <a v-if="islogin" href="register.html" style="display:inline-block;padding:6px 18px;border:1px solid #1677ff;color:#1677ff;border-radius:6px;font-size:14px;text-decoration:none;">注册</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mt-main">
+    <div class="breadcrumb-bar"><a href="index.html">首页</a> &gt; 报修记录</div>
+    <div class="modern-card" style="padding:20px;">
+      <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;color:#1f2937;padding-bottom:12px;border-bottom:1px solid #e5e7eb;">我的报修记录</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>维修单号</th>
+            <th>报修原因</th>
+            <th>故障描述</th>
+            <th>报修日期</th>
+            <th>状态</th>
+            <th>维修人</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in repair" :key="item.repairid">
+            <td>{{ item.rno }}</td>
+            <td>{{ item.reason }}</td>
+            <td>{{ item.contents }}</td>
+            <td>{{ item.addtime }}</td>
+            <td>{{ item.status }}</td>
+            <td>{{ item.employ }}</td>
+            <td>{{ item.memo }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div id="layui" style="margin-top:16px;text-align:right;"></div>
+    </div>
+  </div>
+</div>
+<iframe src="footer.html" height="100px;" width="100%" marginwidth="0" marginheight="0" scrolling="No" frameborder="NO" border="0" style="margin-top:20px;"></iframe>
+</body>
+<script type="text/javascript" src="../admin/hui/jquery/1.9.1/jquery.min.js"></script>
+<script type="text/javascript" src="../admin/hui/layui/layui.js"></script>
+<script type="text/javascript" src="../admin/hui/js/axios.min.js"></script>
+<script type="text/javascript" src="../admin/hui/js/vue.js"></script>
+<script type="text/javascript">
+    const vue = new Vue({
+        el: '#app',
+        data: {
+            islogin: '',
+            userid: '',
+            bannerList: {},
+            repair: {},
+            count: 0,
+            page: 1,
+            limit: 10,
+        },
+        methods: {
+            loadTable: function() {
+                let _this = this;
+                axios.get('http://127.0.0.1:8080/vue_wuye/index/myRepair.action?page=' + _this.page + '&limit=' + _this.limit + '&userid=' + _this.userid).then(result => {
+                    _this.repair = result.data.data;
+                    _this.count = result.data.count;
+                    if (_this.page == 1) {
+                        layui.use(['laypage'], function() {
+                            layui.laypage.render({
+                                elem: 'layui',
+                                count: vue.count,
+                                limit: vue.limit,
+                                jump: function(obj, first) {
+                                    if (!first) { vue.page = obj.curr; vue.loadTable(); }
+                                }
+                            });
+                        });
+                    }
+                });
+            },
+            loadPage: function() {
+                let _this = this;
+                _this.userid = sessionStorage.getItem('userid');
+                _this.islogin = sessionStorage.getItem('userid') == null;
+                _this.loadTable();
+                axios.get('http://127.0.0.1:8080/vue_wuye/index/front.action').then(result => {
+                    _this.bannerList = result.data.bannerList;
+                });
+            },
+        },
+        created() { this.loadPage(); },
+    })
+</script>
+</html>

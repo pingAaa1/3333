@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="utf-8">
+    <title>智慧社区管理系统</title>
+    <link rel="stylesheet" href="themes/swiper/swiper.min.css">
+    <link rel="stylesheet" href="../modern-theme.css">
+    <script src="themes/swiper/swiper.min.js"></script>
+    <style>
+      html,body{margin:0;padding:0;background:#f5f7fa;}
+      .mt-navbar{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:100;}
+      .mt-navbar-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;height:60px;padding:0 20px;}
+      .mt-brand{font-size:18px;font-weight:700;color:#1677ff;text-decoration:none;margin-right:32px;white-space:nowrap;}
+      .mt-nav{display:flex;align-items:center;flex:1;gap:4px;}
+      .mt-nav a{display:inline-block;padding:6px 14px;font-size:14px;color:#4b5563;text-decoration:none;border-radius:6px;transition:background .18s,color .18s;white-space:nowrap;}
+      .mt-nav a:hover{background:#f0f5ff;color:#1677ff;}
+      .mt-nav a.active{color:#1677ff;font-weight:600;border-bottom:2px solid #1677ff;border-radius:0;}
+      .mt-dropdown{position:relative;}
+      .mt-dropdown-menu{display:none;position:absolute;top:100%;right:0;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:140px;padding:10px 0 6px;z-index:200;}
+      .mt-dropdown:hover .mt-dropdown-menu{display:block;}
+      .mt-dropdown-menu a{display:block;padding:9px 18px;font-size:13px;color:#4b5563;text-decoration:none;transition:background .15s;}
+      .mt-dropdown-menu a:hover{background:#f0f5ff;color:#1677ff;}
+      .mt-nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+      .mt-main{max-width:1200px;margin:24px auto;padding:0 20px;}
+      .swiper-container{width:100%;height:260px;border-radius:12px;overflow:hidden;}
+      .swiper-wrapper{height:260px;}
+      .swiper-slide{height:260px;overflow:hidden;}
+      .swiper-slide img{width:100%;height:260px;object-fit:cover;display:block;}
+      .mt-hero{display:flex;gap:20px;margin-bottom:24px;}
+      .mt-hero-swiper{flex:0 0 440px;overflow:hidden;}
+      .mt-hero-news{flex:1;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);padding:16px 20px;overflow:hidden;}
+      .mt-hero-news h3{font-size:15px;font-weight:600;color:#1f2937;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #e5e7eb;}
+      .mt-news-item{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #f0f0f0;font-size:13px;}
+      .mt-news-item:last-child{border-bottom:none;}
+      .mt-news-item a{color:#1677ff;text-decoration:none;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+      .mt-news-item a:hover{text-decoration:underline;}
+      .mt-news-date{color:#9ca3af;font-size:12px;flex-shrink:0;margin-left:10px;}
+      .mt-section-grid{display:flex;flex-wrap:wrap;gap:20px;}
+      .mt-section-card{flex:0 0 calc(50% - 10px);background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.04);overflow:hidden;margin-bottom:4px;}
+      .mt-section-head{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #e5e7eb;}
+      .mt-section-head h4{margin:0;font-size:14px;font-weight:600;color:#1f2937;}
+      .mt-section-head a{font-size:12px;color:#fff;background:#1677ff;padding:3px 12px;border-radius:20px;text-decoration:none;transition:background .18s;}
+      .mt-section-head a:hover{background:#0e5fd8;}
+      .mt-section-body{padding:4px 0;}
+      .mt-section-row{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;font-size:13px;border-bottom:1px dashed #f5f5f5;transition:background .15s;}
+      .mt-section-row:last-child{border-bottom:none;}
+      .mt-section-row:hover{background:#f7f9ff;}
+      .mt-section-row a{color:#374151;text-decoration:none;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+      .mt-section-row a:hover{color:#1677ff;}
+      .mt-section-row .mt-date{color:#9ca3af;font-size:12px;flex-shrink:0;margin-left:10px;}
+    </style>
+</head>
+
+<body>
+<div id="app">
+  <nav class="mt-navbar">
+    <div class="mt-navbar-inner">
+      <a href="index.html" class="mt-brand">🏘️ 智慧社区</a>
+      <div class="mt-nav">
+        <a href="index.html" class="active">社区首页</a>
+        <a v-for="item in bannerList" :key="item.bannerid" :href="'article.html?id='+item.bannerid">{{ item.bannername }}</a>
+      </div>
+      <div class="mt-nav-right">
+        <div class="mt-dropdown" v-if="!islogin">
+          <a href="#" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:6px;font-size:14px;color:#4b5563;text-decoration:none;border:1px solid #e5e7eb;background:#fff;">👤 个人中心 ▾</a>
+          <div class="mt-dropdown-menu">
+            <a href="userinfo.html">个人信息</a>
+            <a href="mycharge.html">社区费用</a>
+            <a href="myparks.html">个人停车位</a>
+            <a href="addrepair.html">社区报修</a>
+            <a href="myrepair.html">报修记录</a>
+            <a href="addcomplains.html">意见反馈</a>
+            <a href="mycomplains.html">反馈记录</a>
+            <a href="editpwd.html">修改密码</a>
+            <a href="exit.html" style="color:#ff4d4f;">退出登录</a>
+          </div>
+        </div>
+        <a v-if="islogin" href="login.html" style="display:inline-block;padding:6px 18px;background:#1677ff;color:#fff;border-radius:6px;font-size:14px;text-decoration:none;">登录</a>
+        <a v-if="islogin" href="register.html" style="display:inline-block;padding:6px 18px;border:1px solid #1677ff;color:#1677ff;border-radius:6px;font-size:14px;text-decoration:none;">注册</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mt-main">
+    <div class="mt-hero">
+      <div class="mt-hero-swiper">
+        <div class="swiper-container">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide" v-for="(item,index) in flvList" :key="item.articleid">
+              <a :href="'read.html?id='+item.articleid"><img :src="'http://localhost:8080/vue_wuye/upfiles/'+item.image"></a>
+            </div>
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+      <div class="mt-hero-news">
+        <h3>📌 社区公告</h3>
+        <div class="mt-news-item" v-for="(item,index) in topList" :key="item.articleid">
+          <a :href="'read.html?id='+item.articleid" :title="item.title">{{ index+1 }}. {{item.title}}</a>
+          <span class="mt-news-date">{{item.addtime}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-section-grid">
+      <div class="mt-section-card" v-for="(item,index) in frontList" :key="item.bannerid">
+        <div class="mt-section-head">
+          <h4>{{ item.bannername }}</h4>
+          <a :href="'article.html?id='+item.bannerid">更多 »</a>
+        </div>
+        <div class="mt-section-body">
+          <div class="mt-section-row" v-for="x in item.articleList" :key="x.articleid">
+            <a :href="'read.html?id='+x.articleid" :title="x.title">- {{ x.title }}</a>
+            <span class="mt-date">{{ x.addtime }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<iframe src="footer.html" height="100px;" width="100%" marginwidth="0" marginheight="0" scrolling="No" frameborder="NO" border="0" style="margin-top:20px;"></iframe>
+</body>
+<script type="text/javascript" src="../admin/hui/jquery/1.9.1/jquery.min.js"></script>
+<script type="text/javascript" src="../admin/hui/layui/layui.js"></script>
+<script type="text/javascript" src="../admin/hui/js/axios.min.js"></script>
+<script type="text/javascript" src="../admin/hui/js/vue.js"></script>
+
+<script type="text/javascript">
+    const vue = new Vue({
+        el: '#app',
+        data: {
+            islogin: '',
+            userid: '',
+            realname: '',
+            bannerList: {},
+            frontList: {},
+            topList: {},
+            flvList: {},
+        },
+        methods: {
+            loadPage: function() {
+                let _this = this;
+                axios.get('http://127.0.0.1:8080/vue_wuye/index/front.action').then(result => {
+                    _this.bannerList = result.data.bannerList;
+                });
+                axios.get('http://127.0.0.1:8080/vue_wuye/index/index.action').then(result => {
+                    _this.frontList = result.data.frontList;
+                    _this.topList = result.data.topList;
+                    _this.flvList = result.data.favList;
+                    _this.$nextTick(function() {
+                        new Swiper(".swiper-container", {
+                            pagination: ".swiper-pagination",
+                            loop: true,
+                            paginationClickable: true,
+                            autoplay: 2000,
+                            autoplayDisableOnInteraction: false,
+                            observer: true,
+                            observeParents: true,
+                        });
+                    });
+                });
+                _this.userid = sessionStorage.getItem('userid');
+                _this.islogin = sessionStorage.getItem('userid') == null;
+                _this.realname = sessionStorage.getItem('realname');
+            },
+        },
+        created() {
+            this.loadPage();
+        },
+    })
+</script>
+<!-- AI客服悬浮窗 -->
+<script type="text/javascript" src="aichat.js"></script>
+
+</html>

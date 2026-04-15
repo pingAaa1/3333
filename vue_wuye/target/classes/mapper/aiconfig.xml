@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.boot.dao.AiConfigDAO">
+
+	<resultMap type="com.boot.entity.AiConfig" id="aiConfigMap">
+		<id property="configid" column="configid" />
+		<result property="apikey" column="apikey" />
+		<result property="apiurl" column="apiurl" />
+		<result property="modelname" column="modelname" />
+		<result property="dailylimit" column="dailylimit" />
+		<result property="addtime" column="addtime" />
+	</resultMap>
+
+	<select id="getConfig" resultMap="aiConfigMap">
+		select * from ai_config limit 1
+	</select>
+
+	<insert id="insertConfig" parameterType="com.boot.entity.AiConfig">
+		insert into ai_config(configid, apikey, apiurl, modelname, dailylimit, addtime)
+		values(#{configid}, #{apikey}, #{apiurl}, #{modelname}, #{dailylimit}, #{addtime})
+	</insert>
+
+	<update id="updateConfig" parameterType="com.boot.entity.AiConfig">
+		update ai_config set apikey=#{apikey}, apiurl=#{apiurl}, modelname=#{modelname},
+		dailylimit=#{dailylimit}, addtime=#{addtime} where configid=#{configid}
+	</update>
+
+</mapper>

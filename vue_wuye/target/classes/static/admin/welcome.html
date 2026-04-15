@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>数据统计 - 智慧社区管理系统</title>
+    <link rel="stylesheet" type="text/css" href="./hui/css/H-ui.min.css" />
+    <link rel="stylesheet" type="text/css" href="./hui/css/H-ui.admin.css" />
+    <style>
+        .statistics-container {
+            padding: 15px;
+            background: #f5f5f5;
+        }
+        .stat-card {
+            background: #fff;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .stat-card h3 {
+            margin: 0 0 12px 0;
+            color: #333;
+            font-size: 16px;
+            border-bottom: 2px solid #5a98de;
+            padding-bottom: 8px;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .stat-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .stat-row .stat-card {
+            flex: 1;
+            margin-bottom: 0;
+        }
+        /* 统一所有统计卡片的大小 */
+        .stat-card .stat-grid {
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .stat-card .stat-item {
+            padding: 12px;
+        }
+        .stat-card .stat-number {
+            font-size: 24px;
+        }
+        .stat-card .stat-amount {
+            font-size: 16px;
+            margin-left: 8px;
+            opacity: 0.9;
+        }
+        .stat-card .stat-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .stat-item {
+            padding: 12px;
+            background: #667eea;
+            border-radius: 6px;
+            color: #fff;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .stat-item:hover {
+            transform: translateY(-3px);
+            opacity: 0.9;
+        }
+        .stat-item.warning {
+            background: #f5576c;
+        }
+        .stat-item.success {
+            background: #4facfe;
+        }
+        .stat-item.info {
+            background: #43e97b;
+        }
+        .stat-item.primary {
+            background: #fa709a;
+        }
+        .stat-item.danger {
+            background: #ff6b6b;
+        }
+        .stat-item.secondary {
+            background: #a8edea;
+            color: #333;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        .stat-amount {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+        .chart-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .chart-box {
+            flex: 1;
+            min-width: 45%;
+            background: #fff;
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .chart-box h3 {
+            margin: 0 0 12px 0;
+            color: #333;
+            font-size: 16px;
+            border-bottom: 2px solid #5a98de;
+            padding-bottom: 8px;
+        }
+        .chart {
+            width: 100%;
+            height: 350px;
+        }
+        .alert-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        .alert-box h4 {
+            margin: 0 0 8px 0;
+            color: #856404;
+            font-size: 14px;
+        }
+        .alert-box p {
+            margin: 4px 0;
+            color: #856404;
+            font-size: 13px;
+        }
+        @media (max-width: 1200px) {
+            .stat-row {
+                flex-direction: column;
+            }
+        }
+        @media (max-width: 768px) {
+            .stat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .chart-box {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="statistics-container">
+        <!-- 待处理事项提醒 -->
+        <div class="alert-box" id="alertBox" style="display: none;">
+            <h4>⚠️ 待处理事项提醒</h4>
+            <p id="alertContent"></p>
+        </div>
+
+        <!-- 第一行：系统数据统计、缴费统计、报修统计 -->
+        <div class="stat-row">
+            <!-- 基础数据统计 -->
+            <div class="stat-card">
+                <h3>📊 系统数据统计</h3>
+                <div class="stat-grid" id="basicStats">
+                    <!-- 统计数据将通过JavaScript动态加载 -->
+                </div>
+            </div>
+
+            <!-- 缴费与报修统计 -->
+            <div class="stat-card">
+                <h3>💰 缴费统计 & 🔧 报修统计</h3>
+                <div class="stat-grid" style="grid-template-columns: repeat(2, 1fr);">
+                    <div class="stat-item warning">
+                        <div class="stat-label">待缴费数量</div>
+                        <div class="stat-number" id="pendingChargeCount">0</div>
+                    </div>
+                    <div class="stat-item success">
+                        <div class="stat-label">已缴费数量</div>
+                        <div class="stat-number" id="paidChargeCount">0</div>
+                    </div>
+                    <div class="stat-item danger">
+                        <div class="stat-label">待维修</div>
+                        <div class="stat-number" id="pendingRepairCount">0</div>
+                    </div>
+                    <div class="stat-item success">
+                        <div class="stat-label">已完成</div>
+                        <div class="stat-number" id="completedRepairCount">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+        <!-- 趋势图表 -->
+        <div class="chart-container">
+            <div class="chart-box">
+                <h3>📈 最近7天报修趋势</h3>
+                <div id="repairTrendChart" class="chart"></div>
+            </div>
+            <div class="chart-box">
+                <h3>📈 最近7天收费趋势</h3>
+                <div id="chargeTrendChart" class="chart"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="./hui/jquery/1.9.1/jquery.min.js"></script>
+    <script type="text/javascript" src="../js/echarts.min.js"></script>
+    <script type="text/javascript" src="./hui/js/axios.min.js"></script>
+    <script type="text/javascript">
+        // 统计数据
+        var statisticsData = {};
+
+        // 加载统计数据
+        function loadStatistics() {
+            // 加载基础统计
+            axios.get('http://127.0.0.1:8080/vue_wuye/statistics/getStatistics.action')
+                .then(function(response) {
+                    if (response.data.success) {
+                        statisticsData = response.data;
+                        renderBasicStats();
+                        renderChargeStats();
+                        renderRepairStats();
+                        showAlerts();
+                    } else {
+                        alert('加载统计数据失败：' + (response.data.message || '未知错误'));
+                    }
+                })
+                .catch(function(error) {
+                    console.error('加载统计数据失败：', error);
+                    alert('加载统计数据失败，请检查网络连接');
+                });
+
+            // 加载趋势统计
+            axios.get('http://127.0.0.1:8080/vue_wuye/statistics/getRecentStatistics.action')
+                .then(function(response) {
+                    if (response.data.success) {
+                        renderTrendCharts(response.data);
+                    } else {
+                        console.error('加载趋势统计失败：', response.data.message);
+                    }
+                })
+                .catch(function(error) {
+                    console.error('加载趋势统计失败：', error);
+                });
+        }
+
+        // 渲染基础统计卡片
+        function renderBasicStats() {
+            var statItems = [
+                { label: '管理员', value: statisticsData.adminCount || 0, icon: '👤', class: '' },
+                { label: '社区用户', value: statisticsData.usersCount || 0, icon: '👥', class: 'info' },
+                { label: '社区信息', value: statisticsData.buildsCount || 0, icon: '🏢', class: 'primary' },
+                { label: '停车位', value: statisticsData.parksCount || 0, icon: '🅿️', class: 'secondary' },
+                { label: '待处理意见反馈', value: statisticsData.pendingComplainsCount || 0, icon: '💬', class: 'warning' },
+                { label: '已处理意见反馈', value: statisticsData.processedComplainsCount || 0, icon: '✅', class: 'success' }
+            ];
+
+            var html = '';
+            statItems.forEach(function(item) {
+                html += '<div class="stat-item ' + item.class + '">';
+                html += '<div class="stat-label">' + item.icon + ' ' + item.label + '</div>';
+                html += '<div class="stat-number">' + item.value + '</div>';
+                html += '</div>';
+            });
+            document.getElementById('basicStats').innerHTML = html;
+        }
+
+        // 渲染缴费统计
+        function renderChargeStats() {
+            document.getElementById('pendingChargeCount').textContent = statisticsData.pendingChargeCount || 0;
+            document.getElementById('paidChargeCount').textContent = statisticsData.paidChargeCount || 0;
+        }
+
+        // 渲染报修统计
+        function renderRepairStats() {
+            document.getElementById('pendingRepairCount').textContent = statisticsData.pendingRepairCount || 0;
+            document.getElementById('completedRepairCount').textContent = statisticsData.completedRepairCount || 0;
+        }
+
+        // 显示待处理事项提醒
+        function showAlerts() {
+            var alerts = [];
+            if ((statisticsData.pendingChargeCount || 0) > 0) {
+                alerts.push('待缴费：' + statisticsData.pendingChargeCount + ' 笔，金额：¥' + (statisticsData.pendingChargeTotal || '0.00'));
+            }
+            if ((statisticsData.pendingRepairCount || 0) > 0) {
+                alerts.push('待维修报修：' + statisticsData.pendingRepairCount + ' 条');
+            }
+            if ((statisticsData.pendingComplainsCount || 0) > 0) {
+                alerts.push('待处理意见反馈：' + statisticsData.pendingComplainsCount + ' 条');
+            }
+
+            if (alerts.length > 0) {
+                document.getElementById('alertContent').innerHTML = alerts.join('<br>');
+                document.getElementById('alertBox').style.display = 'block';
+            }
+        }
+
+        // 渲染趋势图表
+        function renderTrendCharts(trendData) {
+            // 报修趋势图
+            var repairChart = echarts.init(document.getElementById('repairTrendChart'));
+            var repairOption = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'cross'
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: trendData.dateList || []
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [
+                    {
+                        name: '报修数量',
+                        type: 'line',
+                        smooth: true,
+                        areaStyle: {
+                            color: 'rgba(90, 152, 222, 0.2)'
+                        },
+                        itemStyle: {
+                            color: '#5a98de'
+                        },
+                        data: trendData.repairList || []
+                    }
+                ]
+            };
+            repairChart.setOption(repairOption);
+
+            // 收费趋势图
+            var chargeChart = echarts.init(document.getElementById('chargeTrendChart'));
+            var chargeOption = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'cross'
+                    },
+                    formatter: function(params) {
+                        var result = params[0].name + '<br/>';
+                        params.forEach(function(item) {
+                            if (item.seriesName === '收费数量') {
+                                result += item.marker + item.seriesName + ': ' + item.value + ' 笔<br/>';
+                            } else {
+                                result += item.marker + item.seriesName + ': ¥' + item.value.toFixed(2) + '<br/>';
+                            }
+                        });
+                        return result;
+                    }
+                },
+                legend: {
+                    data: ['收费数量', '收费金额']
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: trendData.dateList || []
+                },
+                yAxis: [
+                    {
+                        type: 'value',
+                        name: '数量',
+                        position: 'left'
+                    },
+                    {
+                        type: 'value',
+                        name: '金额(元)',
+                        position: 'right'
+                    }
+                ],
+                series: [
+                    {
+                        name: '收费数量',
+                        type: 'bar',
+                        yAxisIndex: 0,
+                        itemStyle: {
+                            color: '#4facfe'
+                        },
+                        data: trendData.chargeList || []
+                    },
+                    {
+                        name: '收费金额',
+                        type: 'line',
+                        smooth: true,
+                        yAxisIndex: 1,
+                        itemStyle: {
+                            color: '#f5576c'
+                        },
+                        areaStyle: {
+                            color: 'rgba(245, 87, 108, 0.2)'
+                        },
+                        data: trendData.chargeAmountList || []
+                    }
+                ]
+            };
+            chargeChart.setOption(chargeOption);
+
+            // 响应式调整
+            window.addEventListener('resize', function() {
+                repairChart.resize();
+                chargeChart.resize();
+            });
+        }
+
+        // 页面加载完成后执行
+        $(document).ready(function() {
+            loadStatistics();
+        });
+    </script>
+</body>
+</html>

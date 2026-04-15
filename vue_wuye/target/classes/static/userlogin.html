@@ -1,0 +1,116 @@
+<!DOCTYPE HTML>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>用户登录 - 智慧社区管理系统</title>
+    <link rel="stylesheet" type="text/css" href="./admin/hui/css/H-ui.min.css" />
+    <link rel="stylesheet" type="text/css" href="./admin/hui/css/H-ui.login.css" />
+    <link rel="stylesheet" type="text/css" href="./admin/hui/Hui-iconfont/1.0.8/iconfont.css" />
+</head>
+<style>
+    .loginWraper2 {
+        position: fixed;
+        width: 100%;
+        height: 100vh;
+        background: url('admin/hui/images/admin-login-bg.jpg');
+        background-size: 100% 100%;
+        overflow: hidden;
+    }
+    .loginBox2 {
+        border-radius: 5px;
+        margin: 150px auto;
+        width: 380px;
+        padding: 35px 40px 20px;
+        background: #fff;
+        border: 1px solid #eaeaea;
+        box-shadow: 0 0 25px #cac6c6;
+    }
+    .tips { text-align: center; margin-top: 15px; font-size: 13px; color: #666; }
+    .tips a { color: #4a88ce; }
+</style>
+<body>
+    <div id="app">
+        <div class="loginWraper2">
+            <div class="loginBox2">
+                <p style="font-size: 26px;font-weight: bold;text-align: center;letter-spacing: 2px;margin-bottom: 30px;">智慧社区管理系统</p>
+                <div class="form form-horizontal">
+                    <div class="row cl">
+                        <label class="form-label col-xs-3" style="margin-top: 10px;margin-left: 5px"><i class="Hui-iconfont">&#xe60d;</i></label>
+                        <div class="formControls col-xs-7">
+                            <input v-model="username" type="text" placeholder="请输入用户名" class="input-text size-L">
+                        </div>
+                    </div>
+                    <div class="row cl">
+                        <label class="form-label col-xs-3" style="margin-top: 10px;margin-left: 5px"><i class="Hui-iconfont">&#xe60e;</i></label>
+                        <div class="formControls col-xs-7">
+                            <input v-model="password" type="password" placeholder="请输入密码" class="input-text size-L">
+                        </div>
+                    </div>
+                    <div class="row cl">
+                        <div class="formControls col-xs-8 col-xs-offset-0" style="margin-left: 80px">
+                            <button class="btn btn-success radius size-L" @click="toLogin()">
+                                &nbsp;登&nbsp;&nbsp;&nbsp;&nbsp;录&nbsp;</button>&nbsp;
+                            <button class="btn btn-primary radius size-L" @click="reset()">
+                                &nbsp;重&nbsp;&nbsp;&nbsp;&nbsp;置&nbsp;
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="tips">
+                    没有账号？<a href="register.html">立即注册</a>
+                    &nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a href="admin/index.html">管理员入口</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript" src="./admin/hui/jquery/1.9.1/jquery.min.js"></script>
+    <script type="text/javascript" src="./admin/hui/js/H-ui.min.js"></script>
+    <script type="text/javascript" src="./admin/hui/js/axios.min.js"></script>
+    <script type="text/javascript" src="./admin/hui/js/vue.js"></script>
+    <script type="text/javascript">
+        const vue = new Vue({
+            el: '#app',
+            data: {
+                username: '',
+                password: '',
+            },
+            methods: {
+                toLogin: function() {
+                    let _this = this;
+                    if (!_this.username) { alert('请输入用户名'); return; }
+                    if (!_this.password) { alert('请输入密码'); return; }
+                    var data = {
+                        username: _this.username,
+                        password: _this.password,
+                    };
+                    axios.post('http://127.0.0.1:8080/vue_wuye/login/userLogin.action', data).then(result => {
+                        if (result.data.success) {
+                            sessionStorage.setItem('usersid', result.data.usersid);
+                            sessionStorage.setItem('username', result.data.username);
+                            sessionStorage.setItem('realname', result.data.realname);
+                            sessionStorage.setItem('usertype', result.data.usertype);
+                            alert('登录成功，欢迎您 ' + result.data.realname + '（' + result.data.usertype + '）');
+                            // 可跳转到用户首页，此处暂时停留
+                        } else {
+                            alert(result.data.message);
+                            _this.reset();
+                        }
+                    });
+                },
+                reset: function() {
+                    this.username = '';
+                    this.password = '';
+                },
+            },
+            created() {
+                sessionStorage.clear();
+            },
+        })
+    </script>
+</body>
+
+</html>

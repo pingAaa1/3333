@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell.exe -Command \"Get-Content -Path 'D:\\\\111\\\\vue_wuye\\\\youhua.md' -Encoding UTF8 -Raw\")"
+    ]
+  }
+}

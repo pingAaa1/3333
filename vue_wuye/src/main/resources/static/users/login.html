@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>用户登录 - 智慧社区</title>
+    <link rel="stylesheet" href="../modern-theme.css">
+    <style>
+      html,body{height:100%;margin:0;padding:0;}
+      .login-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#a8edea 0%,#fed6e3 100%);}
+      .login-card{width:400px;background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,.14);padding:48px 40px 36px;}
+      .login-logo{text-align:center;margin-bottom:32px;}
+      .login-logo .icon{font-size:40px;display:block;margin-bottom:10px;}
+      .login-logo h1{font-size:22px;font-weight:700;color:#1f2937;margin:0;letter-spacing:1px;}
+      .login-logo p{font-size:13px;color:#9ca3af;margin:6px 0 0;}
+      .login-field{margin-bottom:18px;}
+      .login-field label{display:block;font-size:13px;font-weight:500;color:#4b5563;margin-bottom:6px;}
+      .login-field input{width:100%;height:44px;padding:0 14px;box-sizing:border-box;border:1px solid #e5e7eb;border-radius:6px;font-size:14px;color:#1f2937;outline:none;transition:border-color .2s,box-shadow .2s;}
+      .login-field input:focus{border-color:#1677ff;box-shadow:0 0 0 3px rgba(22,119,255,.12);}
+      .captcha-row{display:flex;gap:10px;align-items:center;}
+      .captcha-row input{flex:1;}
+      .captcha-code{font-family:Arial;font-style:italic;color:#1677ff;font-size:24px;font-weight:bolder;background:#f5f7fa;border:1px solid #e5e7eb;border-radius:6px;padding:0 16px;height:44px;line-height:44px;letter-spacing:4px;cursor:pointer;flex-shrink:0;user-select:none;}
+      .login-btn{width:100%;height:44px;background:#1677ff;color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px;transition:background .2s;letter-spacing:2px;}
+      .login-btn:hover{background:#0e5fd8;}
+      .login-footer{text-align:center;margin-top:16px;font-size:13px;color:#9ca3af;}
+      .login-footer a{color:#1677ff;text-decoration:none;}
+      .login-footer a:hover{text-decoration:underline;}
+    </style>
+</head>
+<body>
+<div id="app">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <span class="icon">🏘️</span>
+        <h1>智慧社区管理系统</h1>
+        <p>居民服务中心</p>
+      </div>
+      <div class="login-field">
+        <label>用户账号</label>
+        <input type="text" v-model="username" placeholder="请输入用户账号">
+      </div>
+      <div class="login-field">
+        <label>用户密码</label>
+        <input type="password" v-model="password" placeholder="请输入用户密码" @keyup.enter="toLogin()">
+      </div>
+      <div class="login-field">
+        <label>验证码</label>
+        <div class="captcha-row">
+          <input type="text" v-model="vcode" placeholder="请输入验证码">
+          <div class="captcha-code" id="checkCode" @click="createCode()"></div>
+        </div>
+      </div>
+      <button class="login-btn" @click="toLogin()">登 录</button>
+      <div class="login-footer">
+        没有账号？<a href="register.html">立即注册</a>
+        &nbsp;|&nbsp;
+        <a href="index.html">返回首页</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+<script type="text/javascript" src="../admin/hui/jquery/1.9.1/jquery.min.js"></script>
+<script type="text/javascript" src="../admin/hui/js/axios.min.js"></script>
+<script type="text/javascript" src="../admin/hui/js/vue.js"></script>
+<script type="text/javascript">
+    var code;
+    function createCode() {
+        code = "";
+        var codeChars = new Array(0,1,2,3,4,5,6,7,8,9,'a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','w','x','y','z');
+        for (var i = 0; i < 4; i++) {
+            code += codeChars[Math.floor(Math.random() * 36)];
+        }
+        document.getElementById("checkCode").innerHTML = code;
+    }
+
+    const vue = new Vue({
+        el: '#app',
+        data: {
+            username: '',
+            password: '',
+            vcode: '',
+        },
+        methods: {
+            toLogin: function() {
+                let _this = this;
+                if (code != _this.vcode) {
+                    alert('验证码错误');
+                    createCode();
+                    _this.vcode = '';
+                    return;
+                }
+                if (_this.username == '') { alert('请输入用户名'); return; }
+                if (_this.password == '') { alert('请输入密码'); return; }
+                var data = { username: _this.username, password: _this.password };
+                axios.post('http://localhost:8080/vue_wuye/index/login.action', data).then(result => {
+                    if (result.data.success) {
+                        sessionStorage.setItem('userid', result.data.userid);
+                        sessionStorage.setItem('username', result.data.username);
+                        sessionStorage.setItem('realname', result.data.realname);
+                        sessionStorage.setItem('usertype', result.data.usertype);
+                        window.location.href = 'index.html';
+                    } else {
+                        alert(result.data.message);
+                        createCode();
+                        _this.vcode = '';
+                    }
+                });
+            },
+            createCode: function() { createCode(); },
+        },
+        created() {
+            this.$nextTick(function() { createCode(); });
+        },
+    })
+</script>
+</html>

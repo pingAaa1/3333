@@ -1,0 +1,179 @@
+<!DOCTYPE HTML>
+<html lang="zh">
+<head>
+    <title>AI客服配置</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="./hui/css/H-ui.min.css" />
+    <link rel="stylesheet" type="text/css" href="./hui/css/H-ui.admin.css" />
+    <link rel="stylesheet" type="text/css" href="./hui/Hui-iconfont/1.0.8/iconfont.css" />
+    <style>
+        .balance-card { background:#f0f7ff; border:1px solid #b3d4fb; border-radius:6px; padding:15px 20px; margin-top:15px; }
+        .balance-card .label { color:#666; font-size:13px; }
+        .balance-card .value { font-size:22px; font-weight:bold; color:#1a6fc4; }
+        .balance-item { display:inline-block; margin-right:30px; text-align:center; }
+        .tip { color:#888; font-size:12px; margin-top:5px; }
+        .model-hint { color:#4a88ce; font-size:12px; margin-top:4px; }
+    </style>
+</head>
+<body>
+<div id="app">
+    <nav class="breadcrumb"><i class="Hui-iconfont">&#xe67f;</i> 系统管理 <span class="c-gray en">&gt;</span> AI客服配置
+        <a class="btn btn-success radius r" style="line-height:1.6em;margin-top:3px"
+           href="javascript:location.replace(location.href);" title="刷新"><i class="Hui-iconfont">&#xe68f;</i></a>
+    </nav>
+    <div class="page-container">
+        <div class="form form-horizontal" style="max-width:700px;margin-top:20px;">
+            <div class="row cl">
+                <label class="form-label col-xs-4 col-sm-3"><b>API Key：</b></label>
+                <div class="formControls col-xs-8 col-sm-9">
+                    <input type="password" class="input-text" v-model="apikey" placeholder="请输入AI服务的API Key" style="width:380px">
+                    <p class="tip">保存后自动脱敏显示，重新输入即可更新。</p>
+                </div>
+            </div>
+            <div class="row cl">
+                <label class="form-label col-xs-4 col-sm-3"><b>API 地址：</b></label>
+                <div class="formControls col-xs-8 col-sm-9">
+                    <input type="text" class="input-text" v-model="apiurl" placeholder="如：https://api.deepseek.com/chat/completions" style="width:380px">
+                    <p class="tip">支持任意OpenAI兼容格式接口（DeepSeek / 通义千问 / 本地部署等）</p>
+                </div>
+            </div>
+            <div class="row cl">
+                <label class="form-label col-xs-4 col-sm-3"><b>模型名称：</b></label>
+                <div class="formControls col-xs-8 col-sm-9">
+                    <input type="text" class="input-text" v-model="modelname" placeholder="如：deepseek-chat" style="width:260px">
+                    <p class="model-hint">DeepSeek: deepseek-chat &nbsp;|&nbsp; 通义: qwen-plus &nbsp;|&nbsp; 本地: 按实际填写</p>
+                </div>
+            </div>
+            <div class="row cl">
+                <label class="form-label col-xs-4 col-sm-3"><b>每日限额（次）：</b></label>
+                <div class="formControls col-xs-8 col-sm-9">
+                    <input type="number" class="input-text" v-model="dailylimit" min="1" max="100" style="width:100px">
+                    <p class="tip">每个用户每天最多可向AI提问的次数，默认5次</p>
+                </div>
+            </div>
+            <div class="row cl">
+                <div class="col-xs-8 col-sm-9 col-xs-offset-4 col-sm-offset-3">
+                    <button class="btn btn-primary radius" @click="saveConfig()"><i class="Hui-iconfont">&#xe632;</i> 保存配置</button>
+                    <button class="btn btn-success radius" style="margin-left:10px" @click="checkBalance()"><i class="Hui-iconfont">&#xe665;</i> 查询Token余额</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Token余额展示 -->
+        <div class="balance-card" v-if="balanceLoaded">
+            <div v-if="balanceSuccess">
+                <div style="margin-bottom:10px;font-weight:bold;color:#333">💰 账户Token余额</div>
+                <div class="balance-item">
+                    <div class="label">总余额</div>
+                    <div class="value">{{ totalBalance || '-' }}</div>
+                    <div class="tip">（赠送 + 充值）</div>
+                </div>
+                <div class="balance-item">
+                    <div class="label">赠送余额</div>
+                    <div class="value" style="font-size:16px;color:#52c41a">{{ grantedBalance || '-' }}</div>
+                </div>
+                <div class="balance-item">
+                    <div class="label">充值余额</div>
+                    <div class="value" style="font-size:16px;color:#1890ff">{{ toppedUpBalance || '-' }}</div>
+                </div>
+                <div style="margin-top:10px;font-size:12px;color:#999">数据来源：{{ apiurl }} &nbsp;|&nbsp; 查询时间：{{ balanceTime }}</div>
+            </div>
+            <div v-else style="color:#c0392b">
+                <i class="Hui-iconfont">&#xe6e2;</i> {{ balanceMsg }}
+            </div>
+        </div>
+
+        <div style="margin-top:25px;padding:15px;background:#fffde7;border:1px solid #ffe082;border-radius:5px;font-size:13px;color:#666;max-width:700px;">
+            <b>使用说明：</b><br>
+            1. 用户端首页右下角会显示悬浮的"AI客服"图标，登录用户可点击使用。<br>
+            2. 每位用户每日限额由此配置决定，超出后当天无法继续咨询。<br>
+            3. API地址需填写兼容OpenAI格式的chat completions接口。<br>
+            4. Token余额查询仅支持DeepSeek服务商，其他服务商请在其官网查看。
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript" src="./hui/jquery/1.9.1/jquery.min.js"></script>
+<script type="text/javascript" src="./hui/js/H-ui.min.js"></script>
+<script type="text/javascript" src="./hui/js/H-ui.admin.js"></script>
+<script type="text/javascript" src="./hui/js/axios.min.js"></script>
+<script type="text/javascript" src="./hui/js/vue.js"></script>
+<script type="text/javascript">
+    const vue = new Vue({
+        el: '#app',
+        data: {
+            apikey: '',
+            apiurl: 'https://api.deepseek.com/chat/completions',
+            modelname: 'deepseek-chat',
+            dailylimit: 5,
+            balanceLoaded: false,
+            balanceSuccess: false,
+            balanceMsg: '',
+            totalBalance: '',
+            grantedBalance: '',
+            toppedUpBalance: '',
+            balanceTime: '',
+        },
+        methods: {
+            loadConfig: function() {
+                axios.get('http://127.0.0.1:8080/vue_wuye/aiconfig/getConfig.action').then(result => {
+                    if (result.data.success && result.data.config) {
+                        let cfg = result.data.config;
+                        this.apikey = cfg.apikey || '';
+                        this.apiurl = cfg.apiurl || 'https://api.deepseek.com/chat/completions';
+                        this.modelname = cfg.modelname || 'deepseek-chat';
+                        this.dailylimit = cfg.dailylimit || 5;
+                    }
+                }).catch(function(err) {
+                    alert('加载配置失败，请确认后端服务已启动。错误：' + (err.message || err));
+                });
+            },
+            saveConfig: function() {
+                let _this = this;
+                if (!_this.apikey) { alert('请输入API Key'); return; }
+                if (!_this.apiurl) { alert('请输入API地址'); return; }
+                if (!_this.modelname) { alert('请输入模型名称'); return; }
+                var data = {
+                    apikey: _this.apikey,
+                    apiurl: _this.apiurl,
+                    modelname: _this.modelname,
+                    dailylimit: parseInt(_this.dailylimit) || 5,
+                };
+                axios.post('http://127.0.0.1:8080/vue_wuye/aiconfig/saveConfig.action', data).then(result => {
+                    alert(result.data.message);
+                    if (result.data.success) {
+                        _this.loadConfig();
+                    }
+                }).catch(function(err) {
+                    alert('保存失败，请确认后端服务已启动。错误：' + (err.message || err));
+                });
+            },
+            checkBalance: function() {
+                let _this = this;
+                _this.balanceLoaded = false;
+                axios.get('http://127.0.0.1:8080/vue_wuye/ai/getBalance.action').then(result => {
+                    _this.balanceLoaded = true;
+                    _this.balanceSuccess = result.data.success;
+                    if (result.data.success) {
+                        _this.totalBalance = result.data.totalBalance || '';
+                        _this.grantedBalance = result.data.grantedBalance || '';
+                        _this.toppedUpBalance = result.data.toppedUpBalance || '';
+                        _this.balanceTime = new Date().toLocaleTimeString();
+                    } else {
+                        _this.balanceMsg = result.data.message;
+                    }
+                }).catch(() => {
+                    _this.balanceLoaded = true;
+                    _this.balanceSuccess = false;
+                    _this.balanceMsg = '查询请求失败，请检查网络或配置';
+                });
+            },
+        },
+        created() {
+            this.loadConfig();
+        },
+    });
+</script>
+</body>
+</html>

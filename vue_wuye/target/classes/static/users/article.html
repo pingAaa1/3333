@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="utf-8">
+    <title>智慧社区管理系统</title>
+    <link href="./themes/nzblue/css/css.css" rel="stylesheet" type="text/css">
+    <link href="./themes/nzblue/css/css_2.css" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="../modern-theme.css">
+    <style>
+      html,body{margin:0;padding:0;background:#f5f7fa;}
+      .mt-navbar{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:100;}
+      .mt-navbar-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;height:60px;padding:0 20px;}
+      .mt-brand{font-size:18px;font-weight:700;color:#1677ff;text-decoration:none;margin-right:32px;white-space:nowrap;}
+      .mt-nav{display:flex;align-items:center;flex:1;gap:4px;}
+      .mt-nav a{display:inline-block;padding:6px 14px;font-size:14px;color:#4b5563;text-decoration:none;border-radius:6px;transition:background .18s,color .18s;white-space:nowrap;}
+      .mt-nav a:hover{background:#f0f5ff;color:#1677ff;}
+      .mt-dropdown{position:relative;}
+      .mt-dropdown-menu{display:none;position:absolute;top:100%;right:0;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:140px;padding:10px 0 6px;z-index:200;}
+      .mt-dropdown:hover .mt-dropdown-menu{display:block;}
+      .mt-dropdown-menu a{display:block;padding:9px 18px;font-size:13px;color:#4b5563;text-decoration:none;transition:background .15s;}
+      .mt-dropdown-menu a:hover{background:#f0f5ff;color:#1677ff;}
+      .mt-nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+      .mt-main{max-width:1200px;margin:24px auto;padding:0 20px;}
+      .article-list-item{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid #f0f0f0;gap:12px;transition:background .15s;}
+      .article-list-item:last-child{border-bottom:none;}
+      .article-list-item:hover{background:#f7f9ff;margin:0 -16px;padding:12px 16px;}
+      .article-list-item a{flex:1;color:#1f2937;text-decoration:none;font-size:14px;}
+      .article-list-item a:hover{color:#1677ff;}
+      .article-list-meta{color:#9ca3af;font-size:12px;white-space:nowrap;}
+      .breadcrumb-bar{font-size:13px;color:#9ca3af;margin-bottom:16px;}
+      .breadcrumb-bar a{color:#4b5563;text-decoration:none;}
+      .breadcrumb-bar a:hover{color:#1677ff;}
+    </style>
+</head>
+
+<body>
+<div id="app">
+  <nav class="mt-navbar">
+    <div class="mt-navbar-inner">
+      <a href="index.html" class="mt-brand">🏘️ 智慧社区</a>
+      <div class="mt-nav">
+        <a href="index.html">社区首页</a>
+        <a v-for="item in bannerList" :key="item.bannerid" :href="'article.html?id='+item.bannerid">{{ item.bannername }}</a>
+      </div>
+      <div class="mt-nav-right">
+        <div class="mt-dropdown" v-if="!islogin">
+          <a href="#" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:6px;font-size:14px;color:#4b5563;text-decoration:none;border:1px solid #e5e7eb;background:#fff;">👤 个人中心 ▾</a>
+          <div class="mt-dropdown-menu">
+            <a href="userinfo.html">个人信息</a>
+            <a href="mycharge.html">社区费用</a>
+            <a href="myparks.html">个人停车位</a>
+            <a href="addrepair.html">社区报修</a>
+            <a href="myrepair.html">报修记录</a>
+            <a href="addcomplains.html">意见反馈</a>
+            <a href="mycomplains.html">反馈记录</a>
+            <a href="editpwd.html">修改密码</a>
+            <a href="exit.html" style="color:#ff4d4f;">退出登录</a>
+          </div>
+        </div>
+        <a v-if="islogin" href="login.html" style="display:inline-block;padding:6px 18px;background:#1677ff;color:#fff;border-radius:6px;font-size:14px;text-decoration:none;">登录</a>
+        <a v-if="islogin" href="register.html" style="display:inline-block;padding:6px 18px;border:1px solid #1677ff;color:#1677ff;border-radius:6px;font-size:14px;text-decoration:none;">注册</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mt-main">
+    <div class="breadcrumb-bar">
+      <a href="index.html">首页</a> &gt; {{ banner.bannername }}
+    </div>
+    <div class="modern-card" style="padding:20px;">
+      <h3 style="margin:0 0 16px;font-size:16px;font-weight:600;color:#1f2937;padding-bottom:12px;border-bottom:1px solid #e5e7eb;">{{ banner.bannername }}</h3>
+      <div class="article-list-item" v-for="item in articleList" :key="item.articleid">
+        <a :href="'read.html?id='+item.articleid">{{ item.title }}</a>
+        <span class="article-list-meta">浏览 {{ item.hits }} 次</span>
+        <span class="article-list-meta">{{ item.addtime }}</span>
+      </div>
+      <div id="layui" style="margin-top:16px;text-align:right;"></div>
+    </div>
+  </div>
+</div>
+<iframe src="footer.html" height="100px;" width="100%" marginwidth="0" marginheight="0" scrolling="No" frameborder="NO" border="0" style="margin-top:20px;"></iframe>
+</body>
+<script type="text/javascript" src="../admin/hui/layui/layui.js"></script>
+<script type="text/javascript" src="../admin/hui/jquery/1.9.1/jquery.min.js"></script>
+<!--此页面业务相关的脚本-->
+<script type="text/javascript" src="../admin/hui/layui/layui.js"></script>
+<script type="text/javascript" src="../admin/hui/js/axios.min.js"></script>
+<script type="text/javascript" src="../admin/hui/js/vue.js"></script>
+<!--下拉这里开始 -->
+<script type="text/javascript">
+    var timeout = 200;
+    var closetimer = 0;
+    var ddmenuitem = 0;
+    // open hidden layer
+    function mopen(id) {
+        // cancel close timer
+        mcancelclosetime();
+        // close old layer
+        if (ddmenuitem)
+            ddmenuitem.style.visibility = 'hidden';
+        // get new layer and show it
+        ddmenuitem = document.getElementById(id);
+        ddmenuitem.style.visibility = 'visible';
+    }
+    // close showed layer
+    function mclose() {
+        if (ddmenuitem)
+            ddmenuitem.style.visibility = 'hidden';
+    }
+    // go close timer
+    function mclosetime() {
+        closetimer = window.setTimeout(mclose, timeout);
+    }
+    // cancel close timer
+    function mcancelclosetime() {
+        if (closetimer) {
+            window.clearTimeout(closetimer);
+            closetimer = null;
+        }
+    }
+    // close layer when click-out
+    document.onclick = mclose;
+</script>
+
+<script type="text/javascript">
+    const vue = new Vue({ // 实例化Vue对象
+        el: '#app', // 绑定作用域
+        data: { //定义数据 用于vue的双向绑定
+            islogin: '', // 判断是否登录
+            userid: '', // 用户主键
+            realname: '', // 姓名
+            clazzid: '', //所在班级主键
+            bannerList: {}, //  
+            page: {},
+            count: 0,
+            page: 1,
+            limit: 20,
+            id: '',
+            banner: [],
+            articleList: {}, //  
+        },
+        methods: {
+            getUrlParam: function() {
+                var name, value;
+                var str = location.href; // 取得整个地址栏
+                var num = str.indexOf("?"); // 定位参数起始位置
+                str = str.substr(num + 1); // 取得所有参数 
+                var arr = str.split("&"); // 各个参数放到数组里
+                for (var i = 0; i < arr.length; i++) {
+                    num = arr[i].indexOf("=");
+                    if (num > 0) {
+                        name = arr[i].substring(0, num);
+                        value = arr[i].substr(num + 1);
+                        this.id = value; // 确认主键参数
+                    }
+                }
+            },
+            loadTable: function() { // 查询新闻信息的函数
+                let _this = this;
+                _this.getUrlParam();
+                axios.get('http://127.0.0.1:8080/vue_wuye/index/article.action?page=' + _this.page + '&limit=' + _this.limit + '&id=' + _this.id).then(result => {
+                    _this.articleList = result.data.data;
+                    _this.banner = result.data.banner;
+                    _this.count = result.data.count;
+                    if (_this.page == 1) {
+                        layui.use(['laypage'], function() {
+                            const laypage = layui.laypage;
+                            laypage.render({
+                                elem: 'layui', // 定义标签显示
+                                count: vue.count, //数据量
+                                limit: vue.limit, //每页限制
+                                jump: function(obj, first) {
+                                    if (!first) {
+                                        vue.page = obj.curr;
+                                        vue.loadTable();
+                                    }
+                                }
+                            });
+                        })
+                    }
+                });
+            },
+            loadPage: function() {
+                let _this = this;
+                _this.loadTable();
+                axios.get('http://127.0.0.1:8080/vue_wuye/index/front.action').then(result => {
+                    _this.bannerList = result.data.bannerList;
+                });
+                _this.userid = sessionStorage.getItem('userid');
+                _this.islogin = sessionStorage.getItem('userid') == null;
+                _this.realname = sessionStorage.getItem('realname');
+                _this.clazzid = sessionStorage.getItem('clazzid');
+            },
+        },
+        created() { // 生命周期相关的函数
+            this.loadPage();
+        },
+    })
+</script>
+
+</html>

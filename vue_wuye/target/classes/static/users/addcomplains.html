@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="utf-8">
+    <title>意见反馈 - 智慧社区</title>
+    <link rel="stylesheet" href="../modern-theme.css">
+    <style>
+      html,body{margin:0;padding:0;background:#f5f7fa;}
+      .mt-navbar{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:100;}
+      .mt-navbar-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;height:60px;padding:0 20px;}
+      .mt-brand{font-size:18px;font-weight:700;color:#1677ff;text-decoration:none;margin-right:32px;white-space:nowrap;}
+      .mt-nav{display:flex;align-items:center;flex:1;gap:4px;}
+      .mt-nav a{display:inline-block;padding:6px 14px;font-size:14px;color:#4b5563;text-decoration:none;border-radius:6px;transition:background .18s,color .18s;white-space:nowrap;}
+      .mt-nav a:hover{background:#f0f5ff;color:#1677ff;}
+      .mt-dropdown{position:relative;}
+      .mt-dropdown-menu{display:none;position:absolute;top:100%;right:0;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);min-width:140px;padding:10px 0 6px;z-index:200;}
+      .mt-dropdown:hover .mt-dropdown-menu{display:block;}
+      .mt-dropdown-menu a{display:block;padding:9px 18px;font-size:13px;color:#4b5563;text-decoration:none;transition:background .15s;}
+      .mt-dropdown-menu a:hover{background:#f0f5ff;color:#1677ff;}
+      .mt-nav-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+      .mt-main{max-width:600px;margin:32px auto;padding:0 20px;}
+      .breadcrumb-bar{font-size:13px;color:#9ca3af;margin-bottom:16px;}
+      .breadcrumb-bar a{color:#4b5563;text-decoration:none;}
+      .form-row{display:flex;align-items:flex-start;margin-bottom:16px;}
+      .form-row label{width:90px;text-align:right;font-size:14px;color:#4b5563;padding-right:12px;flex-shrink:0;line-height:36px;}
+      .form-row input[type=text]{flex:1;height:36px;padding:0 10px;border:1px solid #e5e7eb;border-radius:6px;font-size:14px;outline:none;box-sizing:border-box;}
+      .form-row input:focus,.form-row textarea:focus{border-color:#1677ff;box-shadow:0 0 0 2px rgba(22,119,255,.1);}
+      .form-row textarea{flex:1;padding:8px 10px;border:1px solid #e5e7eb;border-radius:6px;font-size:14px;outline:none;resize:vertical;min-height:120px;box-sizing:border-box;}
+      .form-submit{width:100%;height:40px;background:#1677ff;color:#fff;border:none;border-radius:6px;font-size:15px;cursor:pointer;margin-top:8px;transition:background .2s;}
+      .form-submit:hover{background:#0e5fd8;}
+    </style>
+</head>
+<body>
+<div id="app">
+  <nav class="mt-navbar">
+    <div class="mt-navbar-inner">
+      <a href="index.html" class="mt-brand">🏘️ 智慧社区</a>
+      <div class="mt-nav">
+        <a href="index.html">社区首页</a>
+        <a v-for="item in bannerList" :key="item.bannerid" :href="'article.html?id='+item.bannerid">{{ item.bannername }}</a>
+      </div>
+      <div class="mt-nav-right">
+        <div class="mt-dropdown" v-if="!islogin">
+          <a href="#" style="display:inline-flex;align-items:center;gap:4px;padding:6px 14px;border-radius:6px;font-size:14px;color:#4b5563;text-decoration:none;border:1px solid #e5e7eb;background:#fff;">👤 个人中心 ▾</a>
+          <div class="mt-dropdown-menu">
+            <a href="userinfo.html">个人信息</a>
+            <a href="mycharge.html">社区费用</a>
+            <a href="myparks.html">个人停车位</a>
+            <a href="addrepair.html">社区报修</a>
+            <a href="myrepair.html">报修记录</a>
+            <a href="addcomplains.html" style="color:#1677ff;font-weight:600;">意见反馈</a>
+            <a href="mycomplains.html">反馈记录</a>
+            <a href="editpwd.html">修改密码</a>
+            <a href="exit.html" style="color:#ff4d4f;">退出登录</a>
+          </div>
+        </div>
+        <a v-if="islogin" href="login.html" style="display:inline-block;padding:6px 18px;background:#1677ff;color:#fff;border-radius:6px;font-size:14px;text-decoration:none;">登录</a>
+        <a v-if="islogin" href="register.html" style="display:inline-block;padding:6px 18px;border:1px solid #1677ff;color:#1677ff;border-radius:6px;font-size:14px;text-decoration:none;">注册</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mt-main">
+    <div class="breadcrumb-bar"><a href="index.html">首页</a> &gt; 意见反馈</div>
+    <div class="modern-card" style="padding:28px 32px;">
+      <h3 style="margin:0 0 24px;font-size:16px;font-weight:600;color:#1f2937;padding-bottom:12px;border-bottom:1px solid #e5e7eb;">提交意见反馈</h3>
+      <div class="form-row">
+        <label>标题</label>
+        <input type="text" v-model="title" placeholder="请输入标题">
+      </div>
+      <div class="form-row">
+        <label>内容</label>
+        <textarea v-model="contents" placeholder="请输入反馈内容"></textarea>
+      </div>
+      <button class="form-submit" @click="addrepair()">确认提交</button>
+    </div>
+  </div>
+</div>
+<iframe src="footer.html" height="100px;" width="100%" marginwidth="0" marginheight="0" scrolling="No" frameborder="NO" border="0" style="margin-top:20px;"></iframe>
+</body>
+<script type="text/javascript" src="../admin/hui/jquery/1.9.1/jquery.min.js"></script>
+<script type="text/javascript" src="../admin/hui/js/axios.min.js"></script>
+<script type="text/javascript" src="../admin/hui/js/vue.js"></script>
+<script type="text/javascript">
+    const vue = new Vue({
+        el: '#app',
+        data: {
+            islogin: '',
+            userid: '',
+            bannerList: {},
+            title: '',
+            contents: '',
+        },
+        methods: {
+            addrepair: function() {
+                let _this = this;
+                var data = { userid: _this.userid, title: _this.title, contents: _this.contents };
+                axios.post('http://localhost:8080/vue_wuye/index/addComplains.action', data).then(result => {
+                    if (result.data.code > 0) {
+                        window.location.href = 'mycomplains.html';
+                    } else {
+                        alert('反馈失败,请稍后再试');
+                    }
+                });
+            },
+            loadPage: function() {
+                let _this = this;
+                _this.userid = sessionStorage.getItem('userid');
+                _this.islogin = sessionStorage.getItem('userid') == null;
+                axios.get('http://127.0.0.1:8080/vue_wuye/index/front.action').then(result => {
+                    _this.bannerList = result.data.bannerList;
+                });
+            },
+        },
+        created() { this.loadPage(); },
+    })
+</script>
+</html>

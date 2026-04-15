@@ -1,0 +1,139 @@
+/* ============================================================
+   智慧社区现代主题 modern-theme.css
+   Design System: Ant Design 风格
+   ============================================================ */
+
+:root {
+  --color-primary:     #1677ff;
+  --color-success:     #52c41a;
+  --color-warning:     #faad14;
+  --color-danger:      #ff4d4f;
+  --color-bg:          #f5f7fa;
+  --color-surface:     #ffffff;
+  --color-text:        #1f2937;
+  --color-text-sec:    #4b5563;
+  --color-text-ph:     #9ca3af;
+  --color-border:      #e5e7eb;
+  --radius-sm:         6px;
+  --radius-md:         12px;
+  --shadow-sm:         0 2px 8px rgba(0,0,0,.04);
+  --shadow-md:         0 8px 24px rgba(0,0,0,.08);
+  --font:              -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ── 基础重置 ── */
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg);
+  font-family: var(--font);
+  color: var(--color-text);
+}
+
+/* ── 现代卡片 ── */
+.modern-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── 按钮全局覆盖 (兼容 H-ui / Layui) ── */
+.btn,
+.layui-btn {
+  border-radius: var(--radius-sm) !important;
+  border: none !important;
+  padding: 5px 14px !important;
+  font-size: 13px !important;
+  font-family: var(--font) !important;
+  cursor: pointer !important;
+  transition: opacity .18s, background-color .18s !important;
+  line-height: 1.6 !important;
+}
+.btn:hover,
+.layui-btn:hover {
+  opacity: .85 !important;
+}
+
+.btn-primary,
+.layui-btn-primary { background-color: var(--color-primary) !important; color: #fff !important; }
+.btn-success,
+.layui-btn-normal  { background-color: var(--color-success) !important; color: #fff !important; }
+.btn-warning,
+.layui-btn-warm    { background-color: var(--color-warning) !important; color: #fff !important; }
+.btn-danger,
+.layui-btn-danger  { background-color: var(--color-danger)  !important; color: #fff !important; }
+.btn-default       { background-color: #f0f0f0 !important; color: var(--color-text) !important; border: 1px solid var(--color-border) !important; }
+
+/* ── 输入框全局覆盖 ── */
+.input-text,
+.layui-input,
+.select,
+select.select,
+textarea.input-text {
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-sm) !important;
+  font-family: var(--font) !important;
+  color: var(--color-text) !important;
+  background: #fff !important;
+  transition: border-color .2s, box-shadow .2s !important;
+  outline: none !important;
+}
+.input-text:focus,
+.layui-input:focus,
+.select:focus {
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 3px rgba(22,119,255,.12) !important;
+}
+
+/* ── 表格现代化 ── */
+.table { border-collapse: collapse !important; }
+.table th {
+  background-color: #f9fafb !important;
+  font-weight: 600 !important;
+  color: var(--color-text-sec) !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  border-bottom: 2px solid var(--color-border) !important;
+  padding: 10px 12px !important;
+}
+.table td {
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  padding: 10px 12px !important;
+  vertical-align: middle !important;
+}
+.table-border,
+.table-bordered { border: none !important; }
+.table tr:hover td { background-color: #f3f6f9 !important; }
+
+/* ── 面包屑 ── */
+.breadcrumb {
+  background: var(--color-surface) !important;
+  border-bottom: 1px solid var(--color-border) !important;
+  border-radius: 0 !important;
+  padding: 10px 20px !important;
+  font-size: 13px !important;
+  color: var(--color-text-sec) !important;
+  box-shadow: none !important;
+}
+
+/* ── 筛选栏 ── */
+.bg-1 {
+  background: var(--color-surface) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 10px 14px !important;
+}
+
+/* ── page-container ── */
+.page-container {
+  padding: 15px 20px !important;
+}
+
+/* ── 滚动条美化 ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
